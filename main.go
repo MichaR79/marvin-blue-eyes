@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"embed"
+	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -11,8 +12,9 @@ import (
 	"github.com/HuskerMinion/techo5/echod/pkg/addonapi"
 )
 
-// The images are compiled into the executable, so the add-on does not need
-// to read loose files from the device after it starts.
+// The original 480x480 still image remains the home face. Turn frames are
+// separate 320x320 images to keep the decoded frame set comfortably below
+// TECHO5's 12 MiB turn-frame budget.
 //
 //go:embed assets/*.png
 var imageFiles embed.FS
@@ -33,8 +35,7 @@ func run(ctx context.Context) error {
 	}
 	defer client.Close()
 
-	// Keep the existing home face unchanged: the user's chosen standby eyes
-	// remain exactly as they are today.
+	// Keep the standby home face unchanged.
 	standby, err := readImage("eyes_standby.png")
 	if err != nil {
 		return err
@@ -42,27 +43,20 @@ func run(ctx context.Context) error {
 	if _, err := client.PutImage(ctx, "eyes_standby", standby); err != nil {
 		return err
 	}
-	face := addonapi.Canvas("eyes_standby", "")
-	if err := client.SetScene(ctx, "page", face); err != nil {
+	if err := client.SetScene(ctx, "page", addonapi.Canvas("eyes_standby", "")); err != nil {
 		return err
 	}
 	log.Printf("home face ready")
 
-	// Upload the frames used by the voice-turn animation.
-	frames := []frameFile{
-		{name: "standby", file: "eyes_standby.png"},
-		{name: "listen_1", file: "eyes_listen_1.png"},
-		{name: "listen_2", file: "eyes_listen_2.png"},
-		{name: "listen_3", file: "eyes_listen_3.png"},
-		{name: "listen_4", file: "eyes_listen_4.png"},
-		{name: "think_1", file: "eyes_think_1.png"},
-		{name: "think_2", file: "eyes_think_2.png"},
-		{name: "think_3", file: "eyes_think_3.png"},
-		{name: "think_4", file: "eyes_think_4.png"},
-		{name: "reply_1", file: "eyes_reply_1.png"},
-		{name: "reply_2", file: "eyes_reply_2.png"},
-		{name: "reply_3", file: "eyes_reply_3.png"},
-		{name: "reply_4", file: "eyes_reply_4.png"},
+	frames := []frameFile{{name: "standby", file: "eyes_standby_turn.png"}}
+	for i := 1; i <= 6; i++ {
+		frames = append(frames, frameFile{name: frameName("listen", i), file: frameName("eyes_listen", i) + ".png"})
+	}
+	for i := 1; i <= 12; i++ {
+		frames = append(frames, frameFile{name: frameName("think", i), file: frameName("eyes_think", i) + ".png"})
+	}
+	for i := 1; i <= 6; i++ {
+		frames = append(frames, frameFile{name: frameName("reply", i), file: frameName("eyes_reply", i) + ".png"})
 	}
 
 	for _, frame := range frames {
@@ -76,23 +70,15 @@ func run(ctx context.Context) error {
 		log.Printf("uploaded turn frame %s (%d bytes)", frame.name, len(data))
 	}
 
-	// turn2 uses the whole Spot face for the pictures instead of the narrow
-	// room above the voice words. It also suppresses those words, leaving only
-	// Marvin's eyes on the black background. The Spot supports turn2 from
-	// spot-v1.4.65; this project targets v1.4.83 and later.
 	pack := addonapi.TurnPack{
 		Place: "above",
 		Over:  "page",
-		At: &addonapi.TurnAt{
-			X:    0.5,
-			Y:    0.5,
-			Size: 1.0,
-		},
+		At:    &addonapi.TurnAt{X: 0.5, Y: 0.5, Size: 1.0},
 		Words: &addonapi.TurnWords{None: true},
 		Phases: map[string]addonapi.TurnPhase{
-			"listening": {Frames: []string{"listen_1", "listen_2", "listen_3", "listen_4"}, FPS: 8},
-			"thinking":  {Frames: []string{"think_1", "think_2", "think_3", "think_4"}, FPS: 5},
-			"replying":  {Frames: []string{"reply_1", "reply_2", "reply_3", "reply_4"}, FPS: 9},
+			"listening": {Frames: frameNames("listen", 6), FPS: 10},
+			"thinking":  {Frames: frameNames("think", 12), FPS: 10},
+			"replying":  {Frames: frameNames("reply", 6), FPS: 10},
 			"done":      {Frames: []string{"standby"}, FPS: 1, Once: true},
 			"failed":    {Frames: []string{"standby"}, FPS: 1, Once: true},
 		},
@@ -100,10 +86,8 @@ func run(ctx context.Context) error {
 	if err := client.SetTurnPack(ctx, pack); err != nil {
 		return err
 	}
-	log.Printf("turn pack ready: page overlay, full size, listening 8 fps, thinking 5 fps, replying 9 fps")
+	log.Printf("turn pack ready: 320px frames, 10 fps; listen=6, think=12, reply=6")
 
-	// Keep the connection alive and drain events. Frames and the pack live in
-	// RAM only and are sent again whenever this process reconnects.
 	events := client.Events()
 	for {
 		select {
@@ -120,6 +104,18 @@ func run(ctx context.Context) error {
 			}
 		}
 	}
+}
+
+func frameName(kind string, n int) string {
+	return fmt.Sprintf("%s_%d", kind, n)
+}
+
+func frameNames(kind string, count int) []string {
+	out := make([]string, 0, count)
+	for i := 1; i <= count; i++ {
+		out = append(out, frameName(kind, i))
+	}
+	return out
 }
 
 func main() {
