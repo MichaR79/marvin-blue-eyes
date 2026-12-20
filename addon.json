@@ -1,0 +1,17 @@
+{
+  "id": "marvin-blue-eyes",
+  "version": "0.1.0",
+  "command": ["marvin-blue-eyes"],
+  "ports": [],
+  "root": false,
+  "memory_mb": 16,
+  "api": 1,
+  "capabilities": [
+    "screen",
+    "screen.face",
+    "turn.style"
+  ],
+  "face": {
+    "time": false
+  }
+}
