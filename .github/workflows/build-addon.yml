@@ -1,0 +1,41 @@
+
+name: Build Marvin Blue Eyes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "main.go"
+      - "go.mod"
+      - "go.sum"
+      - "assets/**"
+      - ".github/workflows/build-addon.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.27.x"
+          cache: true
+
+      - name: Build for Echo Spot (Linux ARMv7)
+        run: |
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 \
+            go build -trimpath -ldflags="-s -w" -o marvin-blue-eyes .
+
+      - name: Save binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: marvin-blue-eyes-linux-armv7
+          path: marvin-blue-eyes
+          if-no-files-found: error
