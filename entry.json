@@ -1,0 +1,45 @@
+{
+  "id": "marvin-blue-eyes",
+  "name": "Marvin Blue Eyes",
+  "author": "MichaR79",
+  "summary": "Two cyan robot eyes for the TECHO5 Echo Spot home face and voice-turn animations.",
+  "repo": "https://github.com/MichaR79/marvin-blue-eyes",
+  "versions": [
+    {
+      "version": "0.1.0",
+      "min_techo5": {
+        "spot": "v1.4.83"
+      },
+      "requires": [
+        "api1",
+        "screen1",
+        "face1",
+        "turn1",
+        "look1"
+      ],
+      "api": 1,
+      "capabilities": [
+        "screen",
+        "screen.face",
+        "turn.style"
+      ],
+      "looks": true,
+      "binaries": {
+        "arm": {
+          "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.0/marvin-blue-eyes",
+          "sha256": "eded6ede48282bb668d5404bf15bc072783c6511be0d3fdd4b3724122ccf2d73",
+          "size": 3932320
+        }
+      },
+      "manifest": {
+        "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.0/addon.json",
+        "sha256": "ddd4dc30ec3e729478bb0c186b41cd2f03bd1bb2e9d51669b55bcd4e30d7531b",
+        "size": 278
+      },
+      "ports": [],
+      "root": false,
+      "memory_mb": 16,
+      "disk_mb": 5
+    }
+  ]
+}
