@@ -6,7 +6,7 @@
   "repo": "https://github.com/MichaR79/marvin-blue-eyes",
   "versions": [
     {
-      "version": "0.1.1",
+      "version": "0.1.2",
       "min_techo5": {
         "spot": "v1.4.83"
       },
@@ -27,14 +27,14 @@
       "looks": true,
       "binaries": {
         "arm": {
-          "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.1/marvin-blue-eyes",
-          "sha256": "0009eaba1047c0f49248ddb5133a28a7572f0ce4a95255d0cf06f040e5968f0d",
-          "size": 4063392
+          "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.2/marvin-blue-eyes",
+          "sha256": "521bff8c80b61809a0a0d6462fc557ca2fb02f2396f62b79a6eb62aa63b4913a",
+          "size": 3997856
         }
       },
       "manifest": {
-        "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.1/addon.json",
-        "sha256": "bf1faae1a5048c7d72392ae38738e70efbb45b8d0322f77331c02fa6ae468cde",
+        "url": "https://github.com/MichaR79/marvin-blue-eyes/releases/download/v0.1.2/addon.json",
+        "sha256": "0b9ef079f2d365b0ef0b9ef257d01e19a7f492804c55fda1572ab932f62026ef",
         "size": 286
       },
       "ports": [],
