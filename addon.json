@@ -11,6 +11,7 @@
     "screen.face",
     "turn.style"
   ],
+  "looks": true,
   "face": {
     "time": false
   }
