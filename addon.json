@@ -1,7 +1,9 @@
 {
   "id": "marvin-blue-eyes",
-  "version": "0.1.0",
-  "command": ["marvin-blue-eyes"],
+  "version": "0.1.1",
+  "command": [
+    "marvin-blue-eyes"
+  ],
   "ports": [],
   "root": false,
   "memory_mb": 16,
